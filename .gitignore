@@ -18,6 +18,10 @@ data/kvasir-seg.zip
 
 # Model weights and checkpoints
 checkpoints/unet*
+checkpoints/exp*
+
+#Evaluation Samples
+manual/*
 
 # Temporary files
 *.log
