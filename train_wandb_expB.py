@@ -23,6 +23,7 @@ DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 BATCH_SIZE = 8
 EPOCHS = 50
 LEARNING_RATE = 1e-3
+EXPERIMENT_NAME = "expB"
 
 CHECKPOINT_DIR = Path("checkpoints")
 RESULTS_DIR = Path("results")
@@ -45,7 +46,7 @@ config = {
     
 def main():
     # tell wandb to get started
-    with wandb.init(project="medical-image-segmentation-unet-pytorch", name="unet-expB", config=config):      
+    with wandb.init(project="medical-image-segmentation-unet-pytorch", name=f"unet-{EXPERIMENT_NAME}", config=config):      
 
         dataset_train = PolypDataset(size=128, augment=True)
         dataset_val = PolypDataset(size=128, augment=False)
@@ -150,7 +151,7 @@ def main():
                 best_epoch = epoch + 1
                 torch.save(
                     model.state_dict(),
-                    CHECKPOINT_DIR / "unet_expB_best.pth"
+                    CHECKPOINT_DIR / f"unet_{EXPERIMENT_NAME}_best.pth"
                 )
 
             # Adjust learning rate based on validation
@@ -179,7 +180,7 @@ def main():
             )
 
         artifact = wandb.Artifact(
-            name="unet-best-model-expB",
+            name=f"unet-best-model-{EXPERIMENT_NAME}",
             type="model",
             metadata={
                 "best_val_dice": best_dice,
@@ -190,7 +191,7 @@ def main():
         )
 
         artifact.add_file(
-            str(CHECKPOINT_DIR / "unet_expB_best.pth")
+            str(CHECKPOINT_DIR / f"unet_{EXPERIMENT_NAME}_best.pth")
         )
 
         print("\nExperiment B finished")
@@ -198,13 +199,14 @@ def main():
         print(f"Best validation Dice: {best_dice:.4f}")
 
         # 7. Save results
+        history_path = RESULTS_DIR / f"{EXPERIMENT_NAME}_history.npz"
         np.savez(
-            RESULTS_DIR / "experiment_B_history.npz",
+            history_path,
             train_loss=history["train_loss"],
             val_dice=history["val_dice"],
             learning_rate=history["learning_rate"]
         )
-        artifact.add_file(str(RESULTS_DIR / "experiment_B_history.npz"))
+        artifact.add_file(str(history_path))        
         wandb.log_artifact(artifact)
         wandb.run.summary["best_val_dice"] = best_dice
         wandb.run.summary["best_epoch"] = best_epoch
@@ -227,7 +229,7 @@ def main():
             ax.grid(True, alpha=0.3)
 
         plt.tight_layout()
-        plot_path = RESULTS_DIR / "training_curves_expB.png"
+        plot_path = RESULTS_DIR / f"training_curves_{EXPERIMENT_NAME}.png"
         plt.savefig(plot_path, dpi=150)
         wandb.log({
             "training_curves": wandb.Image(str(plot_path))

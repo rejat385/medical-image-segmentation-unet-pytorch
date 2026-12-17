@@ -28,7 +28,7 @@ manual/*
 .ipynb_checkpoints/
 
 # test files in results
-results/aug*
+results/
 
 #wandb
 wandb/

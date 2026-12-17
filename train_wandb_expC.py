@@ -23,9 +23,9 @@ DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 BATCH_SIZE = 8
 EPOCHS = 50
 LEARNING_RATE = 1e-3
-ALPHA = 0.7  #  FAVORS PRECISION
-BETA = 0.3   #  FAVORS RECALL
-EXPERIMENT_NAME = "expC1"
+ALPHA = 0.3  #  FAVORS PRECISION
+BETA = 0.7   #  FAVORS RECALL
+EXPERIMENT_NAME = "expC2"
 
 CHECKPOINT_DIR = Path("checkpoints")
 RESULTS_DIR = Path("results")
@@ -210,7 +210,7 @@ def main():
             val_dice=history["val_dice"],
             learning_rate=history["learning_rate"]
         )
-        artifact.add_file(history_path)
+        artifact.add_file(str(history_path))        
         wandb.log_artifact(artifact)
         wandb.run.summary["best_val_dice"] = best_dice
         wandb.run.summary["best_epoch"] = best_epoch
