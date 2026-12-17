@@ -11,6 +11,8 @@ from tqdm import tqdm
 
 from dataset import PolypDataset
 from models.unet import UNet
+from losses import dice_score, dice_loss
+
 
 SEED = 42
 random.seed(SEED)
@@ -24,28 +26,6 @@ LEARNING_RATE = 1e-3
 
 Path("checkpoints").mkdir(exist_ok=True)
 Path("results").mkdir(exist_ok=True)
-
-
-def dice_loss(logits, targets, smooth=1e-6):
-    probs = torch.sigmoid(logits)
-
-    dims = (1, 2, 3)
-    intersection = (probs * targets).sum(dim=dims)
-    total = probs.sum(dim=dims) + targets.sum(dim=dims)
-
-    dice = (2 * intersection + smooth) / (total + smooth)
-    return 1 - dice.mean()
-
-
-def dice_score(logits, targets, smooth=1e-6):
-    preds = (torch.sigmoid(logits) >= 0.5).float()
-
-    dims = (1, 2, 3)
-    intersection = (preds * targets).sum(dim=dims)
-    total = preds.sum(dim=dims) + targets.sum(dim=dims)
-
-    dice = (2 * intersection + smooth) / (total + smooth)
-    return dice
 
 
 def main():

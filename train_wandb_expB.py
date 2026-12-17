@@ -11,8 +11,7 @@ from tqdm import tqdm
 
 from dataset import PolypDataset
 from models.unet import UNet
-from train import dice_loss, dice_score
-from train_wandb import BCEDiceLoss
+from losses import BCEDiceLoss, dice_score
 import wandb
 
 SEED = 42
