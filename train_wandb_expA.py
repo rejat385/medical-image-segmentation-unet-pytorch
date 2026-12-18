@@ -11,8 +11,7 @@ from tqdm import tqdm
 
 from dataset import PolypDataset
 from models.unet import UNet
-from train import dice_loss, dice_score
-from train_wandb import BCEDiceLoss
+from losses import BCEDiceLoss, dice_score
 import wandb
 
 SEED = 42
@@ -47,7 +46,7 @@ def main():
     # tell wandb to get started
     with wandb.init(project="medical-image-segmentation-unet-pytorch", name="unet-expA", config=config):      
 
-        dataset = PolypDataset(size=128)
+        dataset = PolypDataset(size=128, augment=False)
 
         splits = torch.load(
             "checkpoints/split_indices.pt",

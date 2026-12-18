@@ -11,6 +11,7 @@ from tqdm import tqdm
 
 from dataset import PolypDataset
 from models.unet import UNet
+from losses import BCEDiceLoss, dice_score
 import wandb
 
 SEED = 42
@@ -39,49 +40,12 @@ config = {
     "loss": "BCE + Dice",
 }
 
-
-def dice_loss(logits, targets, smooth=1e-6):
-    probs = torch.sigmoid(logits)
-
-    dims = (1, 2, 3)
-    intersection = (probs * targets).sum(dim=dims)
-    total = probs.sum(dim=dims) + targets.sum(dim=dims)
-
-    dice = (2 * intersection + smooth) / (total + smooth)
-    return 1 - dice.mean()
-
-
-def dice_score(logits, targets, smooth=1e-6):
-    preds = (torch.sigmoid(logits) >= 0.5).float()
-
-    dims = (1, 2, 3)
-    intersection = (preds * targets).sum(dim=dims)
-    total = preds.sum(dim=dims) + targets.sum(dim=dims)
-
-    dice = (2 * intersection + smooth) / (total + smooth)
-    return dice
-
-class BCEDiceLoss(nn.Module):
-    def __init__(self):
-        super().__init__()
-        self.bce = nn.BCEWithLogitsLoss()
-        self.last_bce = None
-        self.last_dice = None
-
-    def forward(self, logits, targets):
-        bce_loss = self.bce(logits, targets)
-        dice = dice_loss(logits, targets)
-
-        self.last_bce = bce_loss.detach()
-        self.last_dice = dice.detach()
-
-        return bce_loss + dice
-    
+   
 def main():
     # tell wandb to get started
     with wandb.init(project="medical-image-segmentation-unet-pytorch", name="unet-baseline", config=config):      
 
-        dataset = PolypDataset(size=128)
+        dataset = PolypDataset(size=128, augment=False)
 
         train_set, val_set, test_set = random_split(
             dataset,

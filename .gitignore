@@ -18,9 +18,19 @@ data/kvasir-seg.zip
 
 # Model weights and checkpoints
 checkpoints/unet*
+checkpoints/exp*
+
+#Evaluation Samples
+manual/*
 
 # Temporary files
 *.log
 .ipynb_checkpoints/
+
+# test files in results
+results/
+
+#wandb
+wandb/
 
 # Keep results images and source code tracked
