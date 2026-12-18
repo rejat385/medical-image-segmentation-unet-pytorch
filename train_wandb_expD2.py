@@ -148,7 +148,10 @@ def main():
                 and checkpoint["cuda_rng_state"] is not None
             ):
                 torch.cuda.set_rng_state_all(
-                    checkpoint["cuda_rng_state"]
+                    [
+                        state.cpu()
+                        for state in checkpoint["cuda_rng_state"]
+                    ]                
                 )
             
             print(f"Resuming D2 from completed epoch {start_epoch}")
@@ -374,7 +377,7 @@ def main():
         )
 
         logged_artifact.wait()
-        
+
         wandb.run.summary["best_val_dice"] = best_dice
         wandb.run.summary["best_epoch"] = best_epoch
 
